@@ -18,6 +18,7 @@
     <name>Unibox backend</name>
 
     <modules>
+        <module>gateway</module>
         <module>auth-service</module>
     </modules>
 

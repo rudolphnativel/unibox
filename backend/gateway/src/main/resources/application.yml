@@ -1,0 +1,54 @@
+# Every environment-specific value comes from an environment variable.
+# See application-local.example.yml for a local setup.
+server:
+  port: ${SERVER_PORT:8080}
+  shutdown: graceful
+  # Client addresses come from X-Forwarded-For set by the ingress; never expose the gateway directly.
+  forward-headers-strategy: framework
+
+spring:
+  application:
+    name: gateway
+  threads:
+    virtual:
+      enabled: true
+  data:
+    redis:
+      host: ${REDIS_HOST}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD}
+      timeout: 2s
+  cloud:
+    discovery:
+      client:
+        simple:
+          instances:
+            auth-service:
+              - uri: ${AUTH_SERVICE_URI}
+            mail-service:
+              - uri: ${MAIL_SERVICE_URI}
+
+management:
+  server:
+    port: ${MANAGEMENT_PORT:9080}
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+
+unibox:
+  gateway:
+    allowed-origin: ${ALLOWED_ORIGIN}
+    audience: unibox
+    issuer: ${JWT_ISSUER:unibox-auth}
+    jwk-set-uri: ${JWK_SET_URI}
+    expose-api-docs: ${API_DOCS_ENABLED:false}
+    rate-limit:
+      sensitive-per-window: 10
+      default-per-window: 300
+      window: 1m
