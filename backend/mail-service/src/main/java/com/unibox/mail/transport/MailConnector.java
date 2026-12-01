@@ -2,14 +2,17 @@ package com.unibox.mail.transport;
 
 import com.unibox.mail.config.MailServiceProperties;
 import com.unibox.mail.exception.MailDeliveryException;
+import com.unibox.mail.exception.MailSyncException;
 import com.unibox.mail.model.TransportSecurity;
 import com.unibox.mail.security.HostGuard;
 
+import jakarta.mail.Folder;
 import jakarta.mail.Message;
 import jakarta.mail.MessagingException;
 import jakarta.mail.Session;
 import jakarta.mail.Store;
 import jakarta.mail.Transport;
+import jakarta.mail.UIDFolder;
 import jakarta.mail.internet.AddressException;
 import jakarta.mail.internet.InternetAddress;
 import jakarta.mail.internet.MimeMessage;
@@ -18,7 +21,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
+import java.io.IOException;
 import java.io.UnsupportedEncodingException;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Properties;
@@ -81,6 +86,41 @@ public class MailConnector {
             parsed[index] = new InternetAddress(addresses.get(index), true);
         }
         return parsed;
+    }
+
+    /**
+     * Reads the inbox in read-only mode, so that nothing changes on the server. Only messages after
+     * {@code lastUid} are returned, at most {@code max} of the newest ones.
+     */
+    public FetchResult fetchInbox(
+            MailServerSettings imap, Long knownUidValidity, long lastUid, int max) {
+        try (Store store = openImap(imap);
+                Folder folder = store.getFolder("INBOX")) {
+            folder.open(Folder.READ_ONLY);
+            UIDFolder uidFolder = (UIDFolder) folder;
+            long uidValidity = uidFolder.getUIDValidity();
+            boolean sameNumbering = knownUidValidity != null && knownUidValidity == uidValidity;
+            long firstUid = sameNumbering ? lastUid + 1 : 1;
+            long highest = sameNumbering ? lastUid : 0;
+
+            List<Message> fresh = new ArrayList<>();
+            for (Message message : uidFolder.getMessagesByUID(firstUid, UIDFolder.MAXUID)) {
+                long uid = uidFolder.getUID(message);
+                // A UID range always contains the last message, even when it is older.
+                if (uid >= firstUid) {
+                    fresh.add(message);
+                    highest = Math.max(highest, uid);
+                }
+            }
+            List<FetchedMessage> fetched = new ArrayList<>();
+            for (Message message : fresh.subList(Math.max(0, fresh.size() - max), fresh.size())) {
+                fetched.add(MessageReader.read(message, uidFolder.getUID(message)));
+            }
+            return new FetchResult(uidValidity, highest, fetched);
+        } catch (MessagingException | IOException exception) {
+            log.info("Reading the inbox on {} failed: {}", imap.host(), exception.getMessage());
+            throw new MailSyncException(MailErrors.describe(exception));
+        }
     }
 
     Transport openSmtp(MailServerSettings smtp) throws MessagingException {

@@ -73,6 +73,12 @@ public class MailAccount {
     @Column(name = "last_sync_at")
     private Instant lastSyncAt;
 
+    @Column(name = "uid_validity")
+    private Long uidValidity;
+
+    @Column(name = "last_uid", nullable = false)
+    private long lastUid;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -197,6 +203,21 @@ public class MailAccount {
 
     public void setLastSyncAt(Instant lastSyncAt) {
         this.lastSyncAt = lastSyncAt;
+    }
+
+    public Long getUidValidity() {
+        return uidValidity;
+    }
+
+    public long getLastUid() {
+        return lastUid;
+    }
+
+    /** Remembers how far the inbox was read; a new UIDVALIDITY restarts the numbering. */
+    public void recordSync(long uidValidity, long lastUid, Instant at) {
+        this.uidValidity = uidValidity;
+        this.lastUid = lastUid;
+        this.lastSyncAt = at;
     }
 
     public Instant getCreatedAt() {
