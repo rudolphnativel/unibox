@@ -60,13 +60,15 @@ public class SecurityConfig {
 
     @Bean
     JwtDecoder jwtDecoder(MailServiceProperties properties) {
-        NimbusJwtDecoder decoder = NimbusJwtDecoder.withJwkSetUri(properties.jwkSetUri()).build();
+        NimbusJwtDecoder decoder =
+                NimbusJwtDecoder.withJwkSetUri(properties.jwt().jwkSetUri()).build();
         JwtClaimValidator<List<String>> audience =
                 new JwtClaimValidator<>(
-                        "aud", aud -> aud != null && aud.contains(properties.audience()));
+                        "aud", aud -> aud != null && aud.contains(properties.jwt().audience()));
         decoder.setJwtValidator(
                 new DelegatingOAuth2TokenValidator<Jwt>(
-                        JwtValidators.createDefaultWithIssuer(properties.issuer()), audience));
+                        JwtValidators.createDefaultWithIssuer(properties.jwt().issuer()),
+                        audience));
         return decoder;
     }
 }

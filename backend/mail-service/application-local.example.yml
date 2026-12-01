@@ -9,6 +9,11 @@ spring:
 
 unibox:
   mail:
+    credentials-key: change-me-with-openssl-rand-base64-32
+    # Allows the local test servers of deploy/compose (plain SMTP and IMAP on localhost).
+    allow-private-hosts: true
+    allow-insecure-transport: true
+    allowed-ports: [465, 587, 993, 3025, 3143]
     jwt:
       jwk-set-uri: http://localhost:8081/.well-known/jwks.json
 
