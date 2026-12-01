@@ -45,12 +45,10 @@ public class CredentialCipher {
             cipher.init(Cipher.ENCRYPT_MODE, key, new GCMParameterSpec(TAG_BITS, iv));
             cipher.updateAAD(owner.toString().getBytes(StandardCharsets.UTF_8));
             byte[] encrypted = cipher.doFinal(plaintext.getBytes(StandardCharsets.UTF_8));
-            byte[] payload =
-                    ByteBuffer.allocate(iv.length + encrypted.length)
-                            .put(iv)
-                            .put(encrypted)
-                            .array();
-            return VERSION + Base64.getEncoder().encodeToString(payload);
+            ByteArrayOutputStream payload = new ByteArrayOutputStream();
+            payload.writeBytes(iv);
+            payload.writeBytes(encrypted);
+            return VERSION + Base64.getEncoder().encodeToString(payload.toByteArray());
         } catch (GeneralSecurityException exception) {
             throw new IllegalStateException("Encryption failed", exception);
         }
