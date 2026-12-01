@@ -29,7 +29,7 @@
         <archunit.version>1.4.2</archunit.version>
         <bouncycastle.version>1.87</bouncycastle.version>
         <spotless.version>3.2.1</spotless.version>
-        <google-java-format.version>1.37.0</google-java-format.version>
+        <google-java-format.version>1.28.0</google-java-format.version>
         <jacoco.version>0.8.16</jacoco.version>
         <jacoco.minimum.coverage>0.80</jacoco.minimum.coverage>
     </properties>
