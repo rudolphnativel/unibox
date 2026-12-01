@@ -27,7 +27,7 @@
         <spring-cloud.version>2025.1.5</spring-cloud.version>
         <mapstruct.version>1.6.3</mapstruct.version>
         <springdoc.version>3.1.1</springdoc.version>
-        <archunit.version>1.4.2</archunit.version>
+        <archunit.version>1.5.1</archunit.version>
         <greenmail.version>2.1.16</greenmail.version>
         <bouncycastle.version>1.87</bouncycastle.version>
         <spotless.version>3.2.1</spotless.version>
