@@ -6,6 +6,7 @@ on:
       - "backend/**"
       - "frontend/**"
       - "deploy/compose/**"
+      - "deploy/k8s/**"
       - ".github/workflows/images.yml"
   push:
     branches: [main, develop]
@@ -13,6 +14,7 @@ on:
       - "backend/**"
       - "frontend/**"
       - "deploy/compose/**"
+      - "deploy/k8s/**"
       - ".github/workflows/images.yml"
 
 permissions:
@@ -35,6 +37,21 @@ jobs:
           cp .env.example .env
           mkdir -p ../keys && touch ../keys/jwt-private.pem ../keys/jwt-public.pem
           docker compose --profile app config --quiet
+
+  kubernetes:
+    name: Kubernetes manifests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Render the base and the local overlay
+        run: |
+          kubectl kustomize deploy/k8s/base > /dev/null
+          cd deploy/k8s/overlays/local/secrets
+          for file in *.env.example; do cp "$file" "${file%.example}"; done
+          touch jwt-private.pem jwt-public.pem
+          cd - > /dev/null
+          kubectl kustomize deploy/k8s/overlays/local > /dev/null
 
   build:
     name: Image ${{ matrix.image }}
