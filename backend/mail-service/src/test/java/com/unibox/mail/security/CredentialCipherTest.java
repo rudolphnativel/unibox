@@ -21,7 +21,8 @@ class CredentialCipherTest {
                             false,
                             false,
                             Set.of(465),
-                            Duration.ofSeconds(5)));
+                            Duration.ofSeconds(5),
+                            10));
 
     private final UUID owner = UUID.randomUUID();
 

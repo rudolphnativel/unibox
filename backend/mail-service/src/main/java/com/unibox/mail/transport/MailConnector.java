@@ -1,18 +1,26 @@
 package com.unibox.mail.transport;
 
 import com.unibox.mail.config.MailServiceProperties;
+import com.unibox.mail.exception.MailDeliveryException;
 import com.unibox.mail.model.TransportSecurity;
 import com.unibox.mail.security.HostGuard;
 
+import jakarta.mail.Message;
 import jakarta.mail.MessagingException;
 import jakarta.mail.Session;
 import jakarta.mail.Store;
 import jakarta.mail.Transport;
+import jakarta.mail.internet.AddressException;
+import jakarta.mail.internet.InternetAddress;
+import jakarta.mail.internet.MimeMessage;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
+import java.io.UnsupportedEncodingException;
+import java.util.Date;
+import java.util.List;
 import java.util.Properties;
 
 /** Opens SMTP and IMAP connections with timeouts, server identity checks and the host guard. */
@@ -45,6 +53,34 @@ public class MailConnector {
             log.info("IMAP check failed for {}: {}", imap.host(), exception.getMessage());
             return ConnectionCheck.failure(MailErrors.describe(exception));
         }
+    }
+
+    /** Sends a plain-text message; recipients are parsed strictly before anything is sent. */
+    public void send(MailServerSettings smtp, OutgoingMessage outgoing) {
+        try (Transport transport = openSmtp(smtp)) {
+            MimeMessage message = new MimeMessage(Session.getInstance(new Properties()));
+            message.setFrom(new InternetAddress(outgoing.from(), outgoing.fromName(), "UTF-8"));
+            message.setRecipients(Message.RecipientType.TO, parse(outgoing.to()));
+            if (!outgoing.cc().isEmpty()) {
+                message.setRecipients(Message.RecipientType.CC, parse(outgoing.cc()));
+            }
+            message.setSubject(outgoing.subject(), "UTF-8");
+            message.setText(outgoing.body(), "UTF-8");
+            message.setSentDate(new Date());
+            message.saveChanges();
+            transport.sendMessage(message, message.getAllRecipients());
+        } catch (MessagingException | UnsupportedEncodingException exception) {
+            log.info("Sending through {} failed: {}", smtp.host(), exception.getMessage());
+            throw new MailDeliveryException(MailErrors.describe(exception));
+        }
+    }
+
+    private static InternetAddress[] parse(List<String> addresses) throws AddressException {
+        InternetAddress[] parsed = new InternetAddress[addresses.size()];
+        for (int index = 0; index < addresses.size(); index++) {
+            parsed[index] = new InternetAddress(addresses.get(index), true);
+        }
+        return parsed;
     }
 
     Transport openSmtp(MailServerSettings smtp) throws MessagingException {
