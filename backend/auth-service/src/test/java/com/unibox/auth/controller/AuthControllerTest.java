@@ -22,6 +22,7 @@ import com.unibox.auth.dto.internal.IssuedTokens;
 import com.unibox.auth.exception.InvalidTokenException;
 import com.unibox.auth.mapper.TokenMapperImpl;
 import com.unibox.auth.service.AuthenticationService;
+import com.unibox.auth.service.PasswordResetService;
 import com.unibox.auth.service.RegistrationService;
 import com.unibox.auth.service.UserService;
 
@@ -59,6 +60,7 @@ class AuthControllerTest {
 
     @MockitoBean private RegistrationService registrationService;
     @MockitoBean private AuthenticationService authenticationService;
+    @MockitoBean private PasswordResetService passwordResetService;
     @MockitoBean private UserService userService;
     @MockitoBean private JwtDecoder jwtDecoder;
 
@@ -96,6 +98,15 @@ class AuthControllerTest {
     @Test
     void refusesARefreshWithoutCsrfToken() throws Exception {
         mockMvc.perform(post("/api/v1/auth/refresh")).andExpect(status().isForbidden());
+    }
+
+    @Test
+    void acceptsAResetRequestForAnyAddress() throws Exception {
+        mockMvc.perform(
+                        post("/api/v1/auth/forgot-password")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("{\"email\": \"nobody@example.com\"}"))
+                .andExpect(status().isAccepted());
     }
 
     @Test

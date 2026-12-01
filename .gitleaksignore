@@ -1,0 +1,3 @@
+# False positives: sample passwords in tests of a commit before they were replaced.
+80771d7caf1d2eb3409b999108ae85ecdd18b87e:backend/auth-service/src/test/java/com/unibox/auth/PasswordResetIT.java:generic-api-key:45
+80771d7caf1d2eb3409b999108ae85ecdd18b87e:backend/auth-service/src/test/java/com/unibox/auth/service/PasswordResetServiceTest.java:generic-api-key:34
