@@ -1,0 +1,19 @@
+# Local development settings.
+# Copy this file to application-local.yml in the same folder (ignored by Git),
+# then run: ../mvnw spring-boot:run -Dspring-boot.run.profiles=local
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/unibox_mail
+    username: mail_service
+    password: change-me
+
+unibox:
+  mail:
+    jwt:
+      jwk-set-uri: http://localhost:8081/.well-known/jwks.json
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
