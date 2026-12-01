@@ -38,3 +38,12 @@ jobs:
 
       - name: Verify
         run: ./mvnw --batch-mode --no-transfer-progress verify
+
+      # When the API changed, the updated contracts are attached to the run.
+      - name: Upload OpenAPI contracts
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: openapi-contracts
+          path: frontend/openapi/
+          if-no-files-found: ignore
