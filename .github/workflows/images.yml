@@ -1,0 +1,71 @@
+name: Images
+
+on:
+  pull_request:
+    paths:
+      - "backend/**"
+      - "frontend/**"
+      - "deploy/compose/**"
+      - ".github/workflows/images.yml"
+  push:
+    branches: [main, develop]
+    paths:
+      - "backend/**"
+      - "frontend/**"
+      - "deploy/compose/**"
+      - ".github/workflows/images.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: images-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compose:
+    name: Compose file
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Validate the Compose file
+        working-directory: deploy/compose
+        run: |
+          cp .env.example .env
+          mkdir -p ../keys && touch ../keys/jwt-private.pem ../keys/jwt-public.pem
+          docker compose --profile app config --quiet
+
+  build:
+    name: Image ${{ matrix.image }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: gateway
+            context: backend
+            args: --build-arg SERVICE=gateway
+          - image: auth-service
+            context: backend
+            args: --build-arg SERVICE=auth-service
+          - image: mail-service
+            context: backend
+            args: --build-arg SERVICE=mail-service
+          - image: frontend
+            context: frontend
+            args: ""
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Build
+        run: docker build ${{ matrix.args }} -t unibox/${{ matrix.image }}:ci ${{ matrix.context }}
+
+      - name: Scan the image
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: unibox/${{ matrix.image }}:ci
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
