@@ -1,4 +1,4 @@
-import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
+import { AbstractControl, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 
 export const PASSWORD_MIN_LENGTH = 12;
 export const PASSWORD_MAX_LENGTH = 128;
@@ -20,6 +20,28 @@ export function matchingFields(field: string, confirmation: string): ValidatorFn
   };
 }
 
+/** Splits a list of addresses typed by the user (commas, semicolons or spaces). */
+export function parseAddresses(value: string): string[] {
+  return value
+    .split(/[\s,;]+/)
+    .map((address) => address.trim())
+    .filter((address) => address.length > 0);
+}
+
+/** Validates a text field holding up to `max` email addresses. */
+export function addressList(max: number): ValidatorFn {
+  return (control: AbstractControl): ValidationErrors | null => {
+    const addresses = parseAddresses(control.value ?? '');
+    if (addresses.length > max) {
+      return { tooManyAddresses: max };
+    }
+    const invalid = addresses.find(
+      (address) => address.length > 254 || Validators.email({ value: address } as AbstractControl),
+    );
+    return invalid ? { invalidAddress: invalid } : null;
+  };
+}
+
 /** First error of a control as a readable message, or null when valid or untouched. */
 export function fieldError(control: AbstractControl): string | null {
   const errors = control.errors;
@@ -31,6 +53,9 @@ export function fieldError(control: AbstractControl): string | null {
   if (errors['minlength']) return `Use at least ${errors['minlength'].requiredLength} characters.`;
   if (errors['maxlength']) return `Use at most ${errors['maxlength'].requiredLength} characters.`;
   if (errors['mismatch']) return 'The passwords do not match.';
+  if (errors['invalidAddress']) return `${errors['invalidAddress']} is not a valid email address.`;
+  if (errors['tooManyAddresses']) return `Use at most ${errors['tooManyAddresses']} addresses.`;
+  if (errors['pattern']) return 'This value is not valid.';
   if (errors['server']) return errors['server'];
   return 'This value is not valid.';
 }
