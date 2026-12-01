@@ -49,6 +49,12 @@ springdoc:
 
 unibox:
   mail:
+    # Base64 of 32 random bytes, e.g. openssl rand -base64 32
+    credentials-key: ${MAIL_CREDENTIALS_KEY}
+    allow-private-hosts: false
+    allow-insecure-transport: false
+    allowed-ports: [465, 587, 993]
+    connection-timeout: 10s
     jwt:
       issuer: ${JWT_ISSUER:unibox-auth}
       audience: unibox

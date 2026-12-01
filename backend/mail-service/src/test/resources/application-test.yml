@@ -7,6 +7,11 @@ spring:
 
 unibox:
   mail:
+    # Generated for each test run by TestSecrets.
+    credentials-key: ${test.credentials-key}
+    allow-private-hosts: true
+    allow-insecure-transport: true
+    allowed-ports: [3025, 3143]
     jwt:
       jwk-set-uri: http://localhost:1/.well-known/jwks.json
 
