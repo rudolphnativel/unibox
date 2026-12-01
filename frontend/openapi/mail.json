@@ -1,0 +1,952 @@
+{
+  "openapi" : "3.1.0",
+  "info" : {
+    "title" : "Unibox mail API",
+    "description" : "Mail accounts, sending and unified inbox. Every operation needs a bearer access token.",
+    "license" : {
+      "name" : "MIT"
+    },
+    "version" : "v1"
+  },
+  "security" : [ {
+    "bearerAuth" : [ ]
+  } ],
+  "paths" : {
+    "/api/v1/mail-accounts/{id}" : {
+      "get" : {
+        "tags" : [ "Mail accounts" ],
+        "summary" : "One mail account",
+        "operationId" : "getMailAccount",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The account",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MailAccountResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Unknown account or account of another user",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "Mail accounts" ],
+        "summary" : "Change a mail account",
+        "description" : "Leave the password empty to keep the current one.",
+        "operationId" : "updateMailAccount",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MailAccountRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MailAccountResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "Mail accounts" ],
+        "summary" : "Disconnect a mail account",
+        "operationId" : "deleteMailAccount",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Account removed"
+          }
+        }
+      }
+    },
+    "/api/v1/messages/sync" : {
+      "post" : {
+        "tags" : [ "Messages" ],
+        "summary" : "Fetch new messages now",
+        "description" : "Errors are reported per account; other accounts are still synced.",
+        "operationId" : "syncInbox",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SyncResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/messages/send" : {
+      "post" : {
+        "tags" : [ "Messages" ],
+        "summary" : "Send a message from one of the accounts",
+        "operationId" : "sendMessage",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SendMessageRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Message sent",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SentMessageResponse"
+                }
+              }
+            }
+          },
+          "429" : {
+            "description" : "Hourly sending quota reached",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "502" : {
+            "description" : "The mail server refused the message",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/mail-accounts" : {
+      "get" : {
+        "tags" : [ "Mail accounts" ],
+        "summary" : "Mail accounts of the current user",
+        "operationId" : "listMailAccounts",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/MailAccountResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "Mail accounts" ],
+        "summary" : "Connect a mail account",
+        "operationId" : "createMailAccount",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MailAccountRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Account connected",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/MailAccountResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "Invalid settings or server not allowed",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/mail-accounts/{id}/test" : {
+      "post" : {
+        "tags" : [ "Mail accounts" ],
+        "summary" : "Test a saved mail account",
+        "operationId" : "testMailAccount",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ConnectionTestResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/mail-accounts/test" : {
+      "post" : {
+        "tags" : [ "Mail accounts" ],
+        "summary" : "Test settings before saving them",
+        "operationId" : "testMailSettings",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/MailAccountRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ConnectionTestResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/messages/{id}" : {
+      "get" : {
+        "tags" : [ "Messages" ],
+        "summary" : "One received message",
+        "operationId" : "getInboxMessage",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "The message",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/InboxMessageDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Unknown message or message of another user",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch" : {
+        "tags" : [ "Messages" ],
+        "summary" : "Mark a message as read or unread",
+        "operationId" : "updateInboxMessage",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateMessageRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "Updated"
+          }
+        }
+      }
+    },
+    "/api/v1/messages" : {
+      "get" : {
+        "tags" : [ "Messages" ],
+        "summary" : "Unified inbox, newest first",
+        "description" : "Filter on one account with accountId.",
+        "operationId" : "listInboxMessages",
+        "parameters" : [ {
+          "name" : "accountId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "page",
+          "in" : "query",
+          "description" : "Zero-based page index (0..N)",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "default" : 0,
+            "minimum" : 0
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "description" : "The size of the page to be returned",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "default" : 20,
+            "minimum" : 1
+          }
+        }, {
+          "name" : "sort",
+          "in" : "query",
+          "description" : "Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseInboxMessageSummary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/messages/sent" : {
+      "get" : {
+        "tags" : [ "Messages" ],
+        "summary" : "Messages sent, newest first",
+        "operationId" : "listSentMessages",
+        "parameters" : [ {
+          "name" : "page",
+          "in" : "query",
+          "description" : "Zero-based page index (0..N)",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "default" : 0,
+            "minimum" : 0
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "description" : "The size of the page to be returned",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "default" : 20,
+            "minimum" : 1
+          }
+        }, {
+          "name" : "sort",
+          "in" : "query",
+          "description" : "Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseSentMessageResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/mail-providers" : {
+      "get" : {
+        "tags" : [ "Mail accounts" ],
+        "summary" : "Preset settings of common providers",
+        "operationId" : "listMailProviders",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/MailProviderResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components" : {
+    "schemas" : {
+      "MailAccountRequest" : {
+        "type" : "object",
+        "properties" : {
+          "label" : {
+            "type" : "string",
+            "maxLength" : 60,
+            "minLength" : 0
+          },
+          "emailAddress" : {
+            "type" : "string",
+            "format" : "email",
+            "maxLength" : 254,
+            "minLength" : 0
+          },
+          "displayName" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0
+          },
+          "provider" : {
+            "type" : "string",
+            "enum" : [ "GMAIL", "HOSTINGER", "OVH", "CUSTOM" ]
+          },
+          "smtpHost" : {
+            "type" : "string",
+            "minLength" : 1,
+            "pattern" : "^(?=.{1,253}$)[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?(\\.[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*$"
+          },
+          "smtpPort" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 65535,
+            "minimum" : 1
+          },
+          "smtpSecurity" : {
+            "type" : "string",
+            "enum" : [ "SSL", "STARTTLS", "NONE" ]
+          },
+          "imapHost" : {
+            "type" : "string",
+            "minLength" : 1,
+            "pattern" : "^(?=.{1,253}$)[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?(\\.[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*$"
+          },
+          "imapPort" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 65535,
+            "minimum" : 1
+          },
+          "imapSecurity" : {
+            "type" : "string",
+            "enum" : [ "SSL", "STARTTLS", "NONE" ]
+          },
+          "username" : {
+            "type" : "string",
+            "maxLength" : 254,
+            "minLength" : 0
+          },
+          "password" : {
+            "type" : "string",
+            "format" : "password",
+            "maxLength" : 256,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "emailAddress", "imapHost", "imapPort", "imapSecurity", "label", "provider", "smtpHost", "smtpPort", "smtpSecurity", "username" ]
+      },
+      "MailAccountResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "emailAddress" : {
+            "type" : "string"
+          },
+          "displayName" : {
+            "type" : "string"
+          },
+          "provider" : {
+            "type" : "string",
+            "enum" : [ "GMAIL", "HOSTINGER", "OVH", "CUSTOM" ]
+          },
+          "smtpHost" : {
+            "type" : "string"
+          },
+          "smtpPort" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "smtpSecurity" : {
+            "type" : "string",
+            "enum" : [ "SSL", "STARTTLS", "NONE" ]
+          },
+          "imapHost" : {
+            "type" : "string"
+          },
+          "imapPort" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "imapSecurity" : {
+            "type" : "string",
+            "enum" : [ "SSL", "STARTTLS", "NONE" ]
+          },
+          "username" : {
+            "type" : "string"
+          },
+          "lastSyncAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "SyncError" : {
+        "type" : "object",
+        "properties" : {
+          "accountId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "error" : {
+            "type" : "string"
+          }
+        }
+      },
+      "SyncResponse" : {
+        "type" : "object",
+        "properties" : {
+          "accounts" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "newMessages" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "errors" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SyncError"
+            }
+          }
+        }
+      },
+      "SendMessageRequest" : {
+        "type" : "object",
+        "properties" : {
+          "accountId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "to" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "email",
+              "maxLength" : 254,
+              "minLength" : 0
+            },
+            "maxItems" : 20,
+            "minItems" : 1
+          },
+          "cc" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "email",
+              "maxLength" : 254,
+              "minLength" : 0
+            },
+            "maxItems" : 20,
+            "minItems" : 0
+          },
+          "subject" : {
+            "type" : "string",
+            "maxLength" : 255,
+            "minLength" : 0,
+            "pattern" : "[^\\r\\n]*"
+          },
+          "body" : {
+            "type" : "string",
+            "maxLength" : 100000,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "accountId", "body", "subject", "to" ]
+      },
+      "SentMessageResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "accountId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "to" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "cc" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "subject" : {
+            "type" : "string"
+          },
+          "sentAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "ConnectionTestResponse" : {
+        "type" : "object",
+        "properties" : {
+          "smtpOk" : {
+            "type" : "boolean"
+          },
+          "smtpError" : {
+            "type" : "string"
+          },
+          "imapOk" : {
+            "type" : "boolean"
+          },
+          "imapError" : {
+            "type" : "string"
+          }
+        }
+      },
+      "UpdateMessageRequest" : {
+        "type" : "object",
+        "properties" : {
+          "seen" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "seen" ]
+      },
+      "InboxMessageSummary" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "accountId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "fromAddress" : {
+            "type" : "string"
+          },
+          "fromName" : {
+            "type" : "string"
+          },
+          "subject" : {
+            "type" : "string"
+          },
+          "preview" : {
+            "type" : "string"
+          },
+          "receivedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "seen" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "PageResponseInboxMessageSummary" : {
+        "type" : "object",
+        "properties" : {
+          "content" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/InboxMessageSummary"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "InboxMessageDetail" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "accountId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "fromAddress" : {
+            "type" : "string"
+          },
+          "fromName" : {
+            "type" : "string"
+          },
+          "toAddresses" : {
+            "type" : "string"
+          },
+          "subject" : {
+            "type" : "string"
+          },
+          "receivedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "seen" : {
+            "type" : "boolean"
+          },
+          "textBody" : {
+            "type" : "string"
+          },
+          "htmlBody" : {
+            "type" : "string",
+            "description" : "Sanitised HTML; display it in a sandboxed frame"
+          }
+        }
+      },
+      "PageResponseSentMessageResponse" : {
+        "type" : "object",
+        "properties" : {
+          "content" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SentMessageResponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "MailProviderResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "enum" : [ "GMAIL", "HOSTINGER", "OVH", "CUSTOM" ]
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "smtpHost" : {
+            "type" : "string"
+          },
+          "smtpPort" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "smtpSecurity" : {
+            "type" : "string",
+            "enum" : [ "SSL", "STARTTLS", "NONE" ]
+          },
+          "imapHost" : {
+            "type" : "string"
+          },
+          "imapPort" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "imapSecurity" : {
+            "type" : "string",
+            "enum" : [ "SSL", "STARTTLS", "NONE" ]
+          },
+          "help" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ProblemDetail" : {
+        "type" : "object",
+        "properties" : {
+          "type" : {
+            "type" : "string",
+            "format" : "uri"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "detail" : {
+            "type" : "string"
+          },
+          "instance" : {
+            "type" : "string",
+            "format" : "uri"
+          },
+          "errors" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            },
+            "description" : "Invalid fields and their messages"
+          }
+        }
+      }
+    },
+    "securitySchemes" : {
+      "bearerAuth" : {
+        "type" : "http",
+        "scheme" : "bearer",
+        "bearerFormat" : "JWT"
+      }
+    }
+  }
+}

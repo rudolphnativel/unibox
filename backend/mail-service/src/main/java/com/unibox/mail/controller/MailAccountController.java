@@ -47,6 +47,7 @@ public class MailAccountController {
 
     @GetMapping("/{id}")
     @Operation(operationId = "getMailAccount", summary = "One mail account")
+    @ApiResponse(responseCode = "200", description = "The account")
     @ApiResponse(responseCode = "404", description = "Unknown account or account of another user")
     public MailAccountResponse get(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
         return service.get(CurrentUser.id(jwt), id);

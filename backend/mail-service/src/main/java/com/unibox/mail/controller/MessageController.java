@@ -67,6 +67,7 @@ public class MessageController {
 
     @GetMapping("/{id}")
     @Operation(operationId = "getInboxMessage", summary = "One received message")
+    @ApiResponse(responseCode = "200", description = "The message")
     @ApiResponse(responseCode = "404", description = "Unknown message or message of another user")
     public InboxMessageDetail message(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
         return inboxService.get(CurrentUser.id(jwt), id);

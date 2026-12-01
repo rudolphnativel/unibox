@@ -25,6 +25,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.security.oauth2.jose.jws.SignatureAlgorithm;
 import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
@@ -83,7 +84,11 @@ class GatewayIT {
 
     @Test
     void proxiesPublicAuthEndpointsAndTagsTheRequest() throws Exception {
-        mockMvc.perform(post("/api/v1/auth/login").with(from("10.0.0.1")))
+        mockMvc.perform(
+                        post("/api/v1/auth/login")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("{}")
+                                .with(from("10.0.0.1")))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("auth-ok")))
                 .andExpect(header().exists("X-Request-Id"));
@@ -149,11 +154,19 @@ class GatewayIT {
     @Test
     void limitsLoginAttemptsPerClient() throws Exception {
         for (int attempt = 0; attempt < 3; attempt++) {
-            mockMvc.perform(post("/api/v1/auth/login").with(from("10.0.0.5")))
+            mockMvc.perform(
+                            post("/api/v1/auth/login")
+                                    .contentType(MediaType.APPLICATION_JSON)
+                                    .content("{}")
+                                    .with(from("10.0.0.5")))
                     .andExpect(status().isOk());
         }
 
-        mockMvc.perform(post("/api/v1/auth/login").with(from("10.0.0.5")))
+        mockMvc.perform(
+                        post("/api/v1/auth/login")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("{}")
+                                .with(from("10.0.0.5")))
                 .andExpect(status().isTooManyRequests())
                 .andExpect(header().exists(HttpHeaders.RETRY_AFTER));
     }
