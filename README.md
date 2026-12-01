@@ -33,11 +33,16 @@ Requirements: Docker with Compose, Java 21, Node.js 22.
 
 ```bash
 cd deploy/compose
-cp .env.example .env        # then replace every change-me value
-docker compose up -d        # PostgreSQL, Redis and Mailpit
+cp .env.example .env                    # then replace every change-me value
+../scripts/generate-jwt-keys.sh         # RSA key pair in deploy/keys (ignored by Git)
+docker compose --profile app up -d --build
 ```
 
-Mailpit catches every email sent locally: open http://localhost:8025.
+Open http://localhost:8088. Mailpit catches every email sent by Unibox (account confirmation,
+password reset): open http://localhost:8025.
+
+To work on the code, start only the infrastructure with `docker compose up -d` (PostgreSQL, Redis
+and Mailpit), run the services from your IDE and the frontend with `npm start`.
 
 ## Repository layout
 
