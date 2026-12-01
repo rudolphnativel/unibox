@@ -1,0 +1,120 @@
+<a mat-button routerLink="/accounts">Back to the accounts</a>
+<h1>{{ editing() ? 'Edit the account' : 'Add an account' }}</h1>
+
+@if (loadError(); as message) {
+  <p class="error" role="alert">{{ message }}</p>
+}
+@if (submit.error(); as message) {
+  <p class="error" role="alert">{{ message }}</p>
+}
+
+<form [formGroup]="form" (ngSubmit)="save()" novalidate>
+  <mat-form-field>
+    <mat-label>Provider</mat-label>
+    <mat-select formControlName="provider">
+      @for (provider of providers(); track provider.id) {
+        <mat-option [value]="provider.id">{{ provider.name }}</mat-option>
+      }
+    </mat-select>
+    @if (providerHelp(); as help) {
+      <mat-hint>{{ help }}</mat-hint>
+    }
+  </mat-form-field>
+
+  <div class="row">
+    <mat-form-field>
+      <mat-label>Label</mat-label>
+      <input matInput formControlName="label" placeholder="Work, Personal…" required />
+      <mat-error>{{ fieldError(form.controls.label) }}</mat-error>
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>Sender name</mat-label>
+      <input matInput formControlName="displayName" autocomplete="name" />
+      <mat-error>{{ fieldError(form.controls.displayName) }}</mat-error>
+    </mat-form-field>
+  </div>
+
+  <mat-form-field>
+    <mat-label>Email address</mat-label>
+    <input matInput type="email" formControlName="emailAddress" autocomplete="email" required />
+    <mat-error>{{ fieldError(form.controls.emailAddress) }}</mat-error>
+  </mat-form-field>
+
+  <div class="row">
+    <mat-form-field>
+      <mat-label>Username</mat-label>
+      <input matInput formControlName="username" autocomplete="off" required />
+      <mat-error>{{ fieldError(form.controls.username) }}</mat-error>
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>{{ editing() ? 'New password' : 'Password' }}</mat-label>
+      <input matInput type="password" formControlName="password" autocomplete="new-password" />
+      @if (editing()) {
+        <mat-hint>Leave empty to keep the current password.</mat-hint>
+      }
+      <mat-error>{{ fieldError(form.controls.password) }}</mat-error>
+    </mat-form-field>
+  </div>
+
+  <mat-expansion-panel class="servers" [expanded]="selectedProvider() === 'CUSTOM'">
+    <mat-expansion-panel-header>
+      <mat-panel-title>Server settings</mat-panel-title>
+      <mat-panel-description>{{ form.controls.smtpHost.value }}</mat-panel-description>
+    </mat-expansion-panel-header>
+
+    <h2>Sending (SMTP)</h2>
+    <div class="row server">
+      <mat-form-field>
+        <mat-label>Host</mat-label>
+        <input matInput formControlName="smtpHost" required />
+        <mat-error>{{ fieldError(form.controls.smtpHost) }}</mat-error>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Port</mat-label>
+        <input matInput type="number" formControlName="smtpPort" required />
+        <mat-error>{{ fieldError(form.controls.smtpPort) }}</mat-error>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Security</mat-label>
+        <mat-select formControlName="smtpSecurity">
+          @for (security of securities; track security) {
+            <mat-option [value]="security">{{ security }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <h2>Receiving (IMAP)</h2>
+    <div class="row server">
+      <mat-form-field>
+        <mat-label>Host</mat-label>
+        <input matInput formControlName="imapHost" required />
+        <mat-error>{{ fieldError(form.controls.imapHost) }}</mat-error>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Port</mat-label>
+        <input matInput type="number" formControlName="imapPort" required />
+        <mat-error>{{ fieldError(form.controls.imapPort) }}</mat-error>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Security</mat-label>
+        <mat-select formControlName="imapSecurity">
+          @for (security of securities; track security) {
+            <mat-option [value]="security">{{ security }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+  </mat-expansion-panel>
+
+  @if (testResult(); as result) {
+    <app-connection-result [result]="result" />
+  }
+
+  <div class="actions">
+    <button mat-button type="button" (click)="test()" [disabled]="testing()">
+      Test the connection
+    </button>
+    <button mat-flat-button type="submit" [disabled]="submit.pending()">Save</button>
+  </div>
+</form>

@@ -1,0 +1,11 @@
+{
+  "$schema": "../node_modules/ng-openapi-gen/ng-openapi-gen-schema.json",
+  "input": "openapi/mail.json",
+  "output": "src/app/core/api/mail",
+  "removeStaleFiles": true,
+  "ignoreUnusedModels": false,
+  "enumStyle": "alias",
+  "silent": true,
+  "services": true,
+  "functionIndex": false
+}

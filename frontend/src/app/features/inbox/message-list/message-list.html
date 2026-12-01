@@ -1,0 +1,70 @@
+<header class="header">
+  <h1>Inbox</h1>
+  <div class="tools">
+    @if (accounts().length > 1) {
+      <mat-form-field subscriptSizing="dynamic">
+        <mat-label>Account</mat-label>
+        <mat-select [value]="accountId()" (selectionChange)="filter($event.value)">
+          <mat-option [value]="undefined">All accounts</mat-option>
+          @for (account of accounts(); track account.id) {
+            <mat-option [value]="account.id">{{ account.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    }
+    <button mat-flat-button type="button" (click)="sync()" [disabled]="syncing()">
+      <mat-icon aria-hidden="true">sync</mat-icon>
+      Check for new mail
+    </button>
+  </div>
+</header>
+
+@if (error(); as message) {
+  <p class="error" role="alert">{{ message }}</p>
+}
+@if (loading() || syncing()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Loading" />
+}
+
+@if (!loading() && messages().length === 0) {
+  <section class="empty">
+    <mat-icon aria-hidden="true">inbox</mat-icon>
+    @if (accounts().length === 0) {
+      <p>Add a mail account to see your messages here.</p>
+      <a mat-flat-button routerLink="/accounts/new">Add an account</a>
+    } @else {
+      <p>No message yet. Check for new mail to synchronise your accounts.</p>
+    }
+  </section>
+} @else {
+  <ul class="messages">
+    @for (message of messages(); track message.id) {
+      <li>
+        <a class="message" [class.unread]="!message.seen" [routerLink]="message.id">
+          <span class="from">{{ senderName(message) }}</span>
+          <span class="text">
+            <span class="subject">{{ message.subject || '(no subject)' }}</span>
+            <span class="preview">{{ message.preview }}</span>
+          </span>
+          @if (label(message); as accountLabel) {
+            <span class="account">{{ accountLabel }}</span>
+          }
+          <time class="date" [attr.datetime]="message.receivedAt">{{
+            message.receivedAt | date: 'short'
+          }}</time>
+          @if (!message.seen) {
+            <span class="visually-hidden">Unread</span>
+          }
+        </a>
+      </li>
+    }
+  </ul>
+  <mat-paginator
+    [length]="total()"
+    [pageIndex]="page()"
+    [pageSize]="pageSize"
+    [hidePageSize]="true"
+    (page)="changePage($event)"
+    aria-label="Inbox pages"
+  />
+}

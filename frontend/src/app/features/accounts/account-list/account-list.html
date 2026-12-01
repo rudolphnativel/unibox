@@ -1,0 +1,59 @@
+<header class="header">
+  <h1>Mail accounts</h1>
+  <a mat-flat-button routerLink="new">
+    <mat-icon aria-hidden="true">add</mat-icon>
+    Add an account
+  </a>
+</header>
+
+@if (error(); as message) {
+  <p class="error" role="alert">{{ message }}</p>
+}
+
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Loading the accounts" />
+} @else if (accounts().length === 0) {
+  <section class="empty">
+    <mat-icon aria-hidden="true">mail</mat-icon>
+    <p>No account yet. Add Gmail, Hostinger, OVH or any IMAP/SMTP mailbox.</p>
+  </section>
+} @else {
+  <ul class="accounts">
+    @for (account of accounts(); track account.id) {
+      <li>
+        <mat-card appearance="outlined">
+          <mat-card-header>
+            <mat-card-title>{{ account.label }}</mat-card-title>
+            <mat-card-subtitle
+              >{{ account.emailAddress }} · {{ account.provider }}</mat-card-subtitle
+            >
+          </mat-card-header>
+          <mat-card-content>
+            <p class="meta">
+              @if (account.lastSyncAt) {
+                Last synchronised {{ account.lastSyncAt | date: 'short' }}
+              } @else {
+                Not synchronised yet
+              }
+            </p>
+            @if (results()[account.id!]; as result) {
+              <app-connection-result [result]="result" />
+            }
+          </mat-card-content>
+          <mat-card-actions align="end">
+            <button
+              mat-button
+              type="button"
+              (click)="test(account)"
+              [disabled]="testing() === account.id"
+            >
+              Test the connection
+            </button>
+            <a mat-button [routerLink]="account.id">Edit</a>
+            <button mat-button type="button" (click)="remove(account)">Remove</button>
+          </mat-card-actions>
+        </mat-card>
+      </li>
+    }
+  </ul>
+}

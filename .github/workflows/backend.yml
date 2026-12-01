@@ -37,4 +37,12 @@ jobs:
           cache: maven
 
       - name: Verify
-        run: ./mvnw --batch-mode --no-transfer-progress verify
+        run: ./mvnw --batch-mode --no-transfer-progress --fail-at-end verify
+
+      # When the API changed, the job log shows the new contracts as a diff.
+      - name: Show OpenAPI contract changes
+        if: failure()
+        working-directory: .
+        run: |
+          git add --intent-to-add frontend/openapi
+          git --no-pager diff -- frontend/openapi
