@@ -17,7 +17,7 @@ RUN --mount=type=cache,target=/root/.m2 \
     && java -Djarmode=tools -jar /workspace/app.jar extract --layers --launcher --destination /workspace/extracted
 
 FROM eclipse-temurin:21-jre-alpine
-RUN addgroup -S -g 10001 unibox && adduser -S -u 10001 -G unibox unibox
+RUN apk upgrade --no-cache && addgroup -S -g 10001 unibox && adduser -S -u 10001 -G unibox unibox
 WORKDIR /app
 COPY --from=build --chown=unibox:unibox /workspace/extracted/dependencies/ ./
 COPY --from=build --chown=unibox:unibox /workspace/extracted/spring-boot-loader/ ./
