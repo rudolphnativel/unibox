@@ -40,4 +40,4 @@ These rules are enforced by tests (ArchUnit, ESLint) and reviews:
 
 ## Secrets
 
-Never commit secrets, even fake ones that look real. Configuration files ending in `-example` or `.example` hold placeholders and document every variable. Gitleaks runs in CI and as a pre-commit hook.
+Never commit secrets, even fake ones that look real. Configuration files ending in `-example` or `.example` hold placeholders and document every variable. Gitleaks runs in CI and as a pre-commit hook: install it once with `pre-commit install`.
