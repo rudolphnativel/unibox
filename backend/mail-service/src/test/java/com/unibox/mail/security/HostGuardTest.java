@@ -24,7 +24,8 @@ class HostGuardTest {
                             false,
                             false,
                             Set.of(465, 587, 993),
-                            Duration.ofSeconds(5)));
+                            Duration.ofSeconds(5),
+                            10));
 
     @ParameterizedTest
     @ValueSource(

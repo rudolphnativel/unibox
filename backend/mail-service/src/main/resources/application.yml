@@ -26,6 +26,10 @@ spring:
   mvc:
     problemdetails:
       enabled: true
+  data:
+    web:
+      pageable:
+        max-page-size: 50
 
 management:
   server:
@@ -55,6 +59,7 @@ unibox:
     allow-insecure-transport: false
     allowed-ports: [465, 587, 993]
     connection-timeout: 10s
+    send-quota-per-hour: 50
     jwt:
       issuer: ${JWT_ISSUER:unibox-auth}
       audience: unibox

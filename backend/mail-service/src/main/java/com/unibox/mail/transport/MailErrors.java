@@ -1,6 +1,8 @@
 package com.unibox.mail.transport;
 
 import jakarta.mail.AuthenticationFailedException;
+import jakarta.mail.SendFailedException;
+import jakarta.mail.internet.AddressException;
 
 import java.net.ConnectException;
 import java.net.SocketTimeoutException;
@@ -30,6 +32,12 @@ final class MailErrors {
             if (cause instanceof SSLException) {
                 return "The secure connection could not be established.";
             }
+        }
+        if (exception instanceof AddressException) {
+            return "A recipient address is invalid.";
+        }
+        if (exception instanceof SendFailedException) {
+            return "The server refused one of the recipients.";
         }
         return "Could not connect to the server.";
     }
