@@ -105,6 +105,7 @@
                         <googleJavaFormat>
                             <version>${google-java-format.version}</version>
                             <style>AOSP</style>
+                            <reorderImports>true</reorderImports>
                         </googleJavaFormat>
                         <removeUnusedImports/>
                     </java>
