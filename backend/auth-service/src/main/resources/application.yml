@@ -48,6 +48,15 @@ unibox:
     password-reset-token-ttl: 30m
     max-failed-logins: 5
     lock-duration: 15m
+    jwt:
+      issuer: ${JWT_ISSUER:unibox-auth}
+      audience: unibox
+      key-id: ${JWT_KEY_ID}
+      private-key: ${JWT_PRIVATE_KEY}
+      public-key: ${JWT_PUBLIC_KEY}
+      access-token-ttl: 10m
+      refresh-token-ttl: 14d
+      secure-cookie: ${SECURE_COOKIE:true}
 
 management:
   server:

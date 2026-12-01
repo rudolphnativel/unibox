@@ -20,6 +20,11 @@ unibox:
   auth:
     frontend-base-url: http://localhost:4200
     mail-from: no-reply@unibox.local
+    jwt:
+      key-id: local-1
+      # Generate the pair with deploy/scripts/generate-jwt-keys.sh
+      private-key: file:../../deploy/keys/jwt-private.pem
+      public-key: file:../../deploy/keys/jwt-public.pem
 
 springdoc:
   api-docs:
