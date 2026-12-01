@@ -1,0 +1,14 @@
+# Local development settings.
+# Copy this file to application-local.yml in the same folder (ignored by Git),
+# then run: ../mvnw spring-boot:run -Dspring-boot.run.profiles=local
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/unibox_auth
+    username: auth_service
+    password: change-me
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
