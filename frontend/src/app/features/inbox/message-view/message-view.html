@@ -1,0 +1,41 @@
+<nav class="actions" aria-label="Message actions">
+  <a mat-button routerLink="/inbox">
+    <mat-icon aria-hidden="true">arrow_back</mat-icon>
+    Inbox
+  </a>
+  @if (message()) {
+    <a mat-flat-button routerLink="/compose" [queryParams]="reply()">
+      <mat-icon aria-hidden="true">reply</mat-icon>
+      Reply
+    </a>
+    <button mat-button type="button" (click)="markUnread()">
+      <mat-icon aria-hidden="true">mark_email_unread</mat-icon>
+      Mark as unread
+    </button>
+  }
+</nav>
+
+@if (error(); as text) {
+  <p class="error" role="alert">{{ text }}</p>
+}
+
+@if (message(); as current) {
+  <article>
+    <header class="head">
+      <h1>{{ current.subject || '(no subject)' }}</h1>
+      <p class="meta">
+        <strong>{{ sender() }}</strong>
+        @if (current.fromName) {
+          <span>&lt;{{ current.fromAddress }}&gt;</span>
+        }
+      </p>
+      <p class="meta">
+        To {{ current.toAddresses }} ·
+        <time [attr.datetime]="current.receivedAt">{{ current.receivedAt | date: 'medium' }}</time>
+      </p>
+    </header>
+    <app-message-body [html]="current.htmlBody" [text]="current.textBody" />
+  </article>
+} @else if (!error()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Loading the message" />
+}
