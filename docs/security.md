@@ -14,9 +14,19 @@ Only the gateway is reachable from outside. It accepts a single origin, the fron
 ## Network boundaries
 
 - CORS on the gateway allows one configured origin with credentials. Never `*`.
-- Services publish no port in Docker Compose and use `ClusterIP` services in Kubernetes. `NetworkPolicy` objects only allow gateway → services and services → databases.
+- Only the frontend publishes a port in Docker Compose (on `127.0.0.1`); it forwards `/api` to the gateway and overwrites `X-Forwarded-For` so that clients cannot spoof the address used for rate limiting. In Kubernetes all services are `ClusterIP`, and default-deny `NetworkPolicy` objects only allow ingress controller → frontend and gateway, gateway → services, mail-service → auth-service (JWKS).
 - TLS terminates at the ingress, with HSTS and HTTP → HTTPS redirection.
 - Security headers on the gateway and the frontend Nginx: strict `Content-Security-Policy` without `unsafe-inline`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `frame-ancestors 'none'`.
+
+## Frontend
+
+- The access token lives in a signal in memory; nothing is written to `localStorage` or `sessionStorage`. The refresh token cookie is unreadable from scripts.
+- State-changing calls that rely on the cookie (`refresh`, `logout`) carry the `X-XSRF-TOKEN` header, copied by Angular from the `XSRF-TOKEN` cookie (double-submit pattern).
+- The bearer token is only added to same-origin `/api/` calls, never to other hosts.
+- The `returnUrl` used after sign in must be a path of the application, which blocks open redirects.
+- Content-Security-Policy served by Nginx: `script-src 'self'`, styles allowed by a per-request nonce that Angular applies to its component styles, `object-src 'none'`, `frame-ancestors 'none'`.
+- Received HTML is sanitised by the mail service, then shown in an `iframe` sandboxed without `allow-scripts` and without `allow-same-origin`, with its own policy blocking every remote resource (tracking pixels, remote fonts). The frame inherits the page policy too, so `<style>` blocks of emails are ignored: a deliberate trade-off of layout for safety.
+- Client-side validation mirrors the backend rules but is never relied on: the services validate every request.
 
 ## OWASP Top 10:2025
 
@@ -41,5 +51,6 @@ Only the gateway is reachable from outside. It accepts a single origin, the fron
 | Mail account credentials | Database leak | AES-256-GCM encryption, key outside the database |
 | Sessions | Token theft through XSS | Access token in memory, refresh token in `HttpOnly` cookie, strict CSP |
 | Mail account settings | SSRF towards internal hosts | Host resolution and private address rejection |
-| Received mail | Script injection | Server-side sanitising and sandboxed rendering |
+| Received mail | Script injection, tracking | Server-side sanitising, sandboxed rendering, remote content blocked |
+| Sign in page | Open redirect through `returnUrl` | Only application paths accepted |
 | Login | Credential stuffing | Rate limiting and progressive lockout |
