@@ -2,14 +2,17 @@ package com.unibox.auth.controller;
 
 import com.unibox.auth.config.OpenApiConfig;
 import com.unibox.auth.dto.internal.IssuedTokens;
+import com.unibox.auth.dto.request.ForgotPasswordRequest;
 import com.unibox.auth.dto.request.LoginRequest;
 import com.unibox.auth.dto.request.RegisterRequest;
+import com.unibox.auth.dto.request.ResetPasswordRequest;
 import com.unibox.auth.dto.request.VerifyEmailRequest;
 import com.unibox.auth.dto.response.TokenResponse;
 import com.unibox.auth.dto.response.UserResponse;
 import com.unibox.auth.exception.SessionExpiredException;
 import com.unibox.auth.mapper.TokenMapper;
 import com.unibox.auth.service.AuthenticationService;
+import com.unibox.auth.service.PasswordResetService;
 import com.unibox.auth.service.RegistrationService;
 import com.unibox.auth.service.UserService;
 
@@ -41,6 +44,7 @@ public class AuthController {
 
     private final RegistrationService registrationService;
     private final AuthenticationService authenticationService;
+    private final PasswordResetService passwordResetService;
     private final UserService userService;
     private final TokenMapper tokenMapper;
     private final RefreshCookies refreshCookies;
@@ -48,11 +52,13 @@ public class AuthController {
     public AuthController(
             RegistrationService registrationService,
             AuthenticationService authenticationService,
+            PasswordResetService passwordResetService,
             UserService userService,
             TokenMapper tokenMapper,
             RefreshCookies refreshCookies) {
         this.registrationService = registrationService;
         this.authenticationService = authenticationService;
+        this.passwordResetService = passwordResetService;
         this.userService = userService;
         this.tokenMapper = tokenMapper;
         this.refreshCookies = refreshCookies;
@@ -121,6 +127,29 @@ public class AuthController {
         return ResponseEntity.noContent()
                 .header(HttpHeaders.SET_COOKIE, refreshCookies.clear().toString())
                 .build();
+    }
+
+    @PostMapping("/forgot-password")
+    @Operation(
+            operationId = "forgotPassword",
+            summary = "Ask for a password reset link",
+            description = "Always answers 202, whether or not an account uses this address.")
+    @ApiResponse(responseCode = "202", description = "Request accepted")
+    public ResponseEntity<Void> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
+        passwordResetService.requestReset(request);
+        return ResponseEntity.accepted().build();
+    }
+
+    @PostMapping("/reset-password")
+    @Operation(
+            operationId = "resetPassword",
+            summary = "Choose a new password",
+            description = "Signs out every existing session.")
+    @ApiResponse(responseCode = "204", description = "Password changed")
+    @ApiResponse(responseCode = "400", description = "Invalid link or weak password")
+    public ResponseEntity<Void> resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
+        passwordResetService.resetPassword(request);
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/me")
