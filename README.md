@@ -25,7 +25,7 @@ flowchart TB
 - Each service owns its database schema. Services are stateless and run with several replicas.
 - JPA entities never leave the service layer: controllers exchange DTOs mapped with MapStruct.
 
-Full details: [docs/architecture.md](docs/architecture.md) and [docs/security.md](docs/security.md).
+Full details: [docs/architecture.md](docs/architecture.md), [docs/security.md](docs/security.md) and [docs/api-client.md](docs/api-client.md).
 
 ## Quick start
 
