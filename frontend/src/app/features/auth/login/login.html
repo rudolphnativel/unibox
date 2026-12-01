@@ -1,0 +1,33 @@
+<h1>Sign in</h1>
+<p class="lead">Read and send mail from all your accounts.</p>
+
+@if (submit.error(); as error) {
+  <p class="error" role="alert">{{ error }}</p>
+}
+
+<form [formGroup]="form" (ngSubmit)="signIn()" novalidate>
+  <mat-form-field>
+    <mat-label>Email</mat-label>
+    <input matInput type="email" formControlName="email" autocomplete="username" required />
+    <mat-error>{{ fieldError(form.controls.email) }}</mat-error>
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>Password</mat-label>
+    <input
+      matInput
+      type="password"
+      formControlName="password"
+      autocomplete="current-password"
+      required
+    />
+    <mat-error>{{ fieldError(form.controls.password) }}</mat-error>
+  </mat-form-field>
+
+  <button mat-flat-button type="submit" [disabled]="submit.pending()">Sign in</button>
+</form>
+
+<div class="links">
+  <a routerLink="/forgot-password">Forgot your password?</a>
+  <a routerLink="/register">Create an account</a>
+</div>

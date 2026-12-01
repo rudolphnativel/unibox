@@ -1,0 +1,16 @@
+<h1>Email confirmation</h1>
+
+@switch (status()) {
+  @case ('verifying') {
+    <p class="lead">Confirming your email address…</p>
+    <mat-progress-bar mode="indeterminate" aria-label="Confirming" />
+  }
+  @case ('verified') {
+    <p class="success" role="status">Your email address is confirmed. You can sign in.</p>
+    <a mat-flat-button routerLink="/login">Sign in</a>
+  }
+  @case ('failed') {
+    <p class="error" role="alert">{{ error() }}</p>
+    <a mat-button routerLink="/register">Create an account again</a>
+  }
+}
