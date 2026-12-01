@@ -1,0 +1,67 @@
+<header class="header">
+  <h1>New message</h1>
+  <a mat-button routerLink="sent">
+    <mat-icon aria-hidden="true">outbox</mat-icon>
+    Sent messages
+  </a>
+</header>
+
+@if (loadError(); as message) {
+  <p class="error" role="alert">{{ message }}</p>
+}
+@if (submit.error(); as message) {
+  <p class="error" role="alert">{{ message }}</p>
+}
+
+@if (accounts().length === 0 && !loadError()) {
+  <p class="lead">
+    Add a mail account before writing a message.
+    <a routerLink="/accounts/new">Add an account</a>
+  </p>
+}
+
+<form [formGroup]="form" (ngSubmit)="send()" novalidate>
+  <mat-form-field>
+    <mat-label>From</mat-label>
+    <mat-select formControlName="accountId" required>
+      @for (account of accounts(); track account.id) {
+        <mat-option [value]="account.id"
+          >{{ account.label }} · {{ account.emailAddress }}</mat-option
+        >
+      }
+    </mat-select>
+    <mat-error>{{ fieldError(form.controls.accountId) }}</mat-error>
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>To</mat-label>
+    <input matInput formControlName="to" autocomplete="email" required />
+    <mat-hint>Separate several addresses with commas.</mat-hint>
+    <mat-error>{{ fieldError(form.controls.to) }}</mat-error>
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>Cc</mat-label>
+    <input matInput formControlName="cc" autocomplete="email" />
+    <mat-error>{{ fieldError(form.controls.cc) }}</mat-error>
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>Subject</mat-label>
+    <input matInput formControlName="subject" maxlength="255" required />
+    <mat-error>{{ fieldError(form.controls.subject) }}</mat-error>
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>Message</mat-label>
+    <textarea matInput formControlName="body" rows="14" required></textarea>
+    <mat-error>{{ fieldError(form.controls.body) }}</mat-error>
+  </mat-form-field>
+
+  <div class="actions">
+    <button mat-flat-button type="submit" [disabled]="submit.pending()">
+      <mat-icon aria-hidden="true">send</mat-icon>
+      Send
+    </button>
+  </div>
+</form>
