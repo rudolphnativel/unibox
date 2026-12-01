@@ -41,3 +41,12 @@ Typical SMTP settings: Gmail `smtp.gmail.com:587` with an app password, Hostinge
 | `ALLOWED_ORIGIN` | yes | The only origin allowed by CORS, the frontend URL |
 | `JWT_ISSUER` | no (`unibox-auth`) | Expected token issuer |
 | `API_DOCS_ENABLED` | no (false) | Relays `/v3/api-docs/auth` and `/v3/api-docs/mail` |
+
+## mail-service configuration
+
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `MAIL_DB_URL`, `MAIL_DB_USERNAME`, `MAIL_DB_PASSWORD` | yes | PostgreSQL connection |
+| `JWK_SET_URI` | yes | Public keys of the auth service |
+| `JWT_ISSUER` | no (`unibox-auth`) | Expected token issuer |
+| `API_DOCS_ENABLED` | no (false) | Exposes `/v3/api-docs` and Swagger UI |
