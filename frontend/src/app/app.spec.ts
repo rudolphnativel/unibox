@@ -1,19 +1,25 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
-import { App } from './app';
+import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { routes } from './app.routes';
 
-describe('App', () => {
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [App],
-      providers: [provideRouter([])],
-    }).compileComponents();
+describe('App routes', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [provideRouter(routes, withComponentInputBinding())],
+    });
   });
 
-  it('renders the application name', async () => {
-    const fixture = TestBed.createComponent(App);
-    await fixture.whenStable();
-    const element = fixture.nativeElement as HTMLElement;
-    expect(element.querySelector('h1')?.textContent).toContain('Unibox');
+  it('redirects the root to the inbox inside the shell', async () => {
+    const harness = await RouterTestingHarness.create('/');
+    expect(TestBed.inject(Router).url).toBe('/inbox');
+    const element = harness.routeNativeElement as HTMLElement;
+    expect(element.querySelector('h2')?.textContent).toContain('Inbox');
+  });
+
+  it('shows the not found page for unknown paths', async () => {
+    const harness = await RouterTestingHarness.create('/missing');
+    const element = harness.routeNativeElement as HTMLElement;
+    expect(element.querySelector('h2')?.textContent).toContain('Page not found');
   });
 });

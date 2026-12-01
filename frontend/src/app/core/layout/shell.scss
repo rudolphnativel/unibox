@@ -1,0 +1,36 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.toolbar {
+  gap: 24px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: inherit;
+  text-decoration: none;
+
+  h1 {
+    margin: 0;
+    font: inherit;
+  }
+}
+
+nav {
+  display: flex;
+  gap: 4px;
+}
+
+.active {
+  background: var(--mat-sys-secondary-container);
+}
+
+.content {
+  flex: 1;
+  padding: 24px;
+}
