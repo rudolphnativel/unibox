@@ -1,0 +1,39 @@
+<header class="header">
+  <h1>Sent messages</h1>
+  <a mat-flat-button routerLink="/compose">
+    <mat-icon aria-hidden="true">edit</mat-icon>
+    New message
+  </a>
+</header>
+
+@if (error(); as message) {
+  <p class="error" role="alert">{{ message }}</p>
+}
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Loading" />
+} @else if (messages().length === 0) {
+  <p class="empty">No message sent yet.</p>
+} @else {
+  <ul class="messages">
+    @for (message of messages(); track message.id) {
+      <li class="message">
+        <span class="to">To {{ message.to?.join(', ') }}</span>
+        <span class="subject">{{ message.subject }}</span>
+        @if (label(message); as accountLabel) {
+          <span class="account">{{ accountLabel }}</span>
+        }
+        <time class="date" [attr.datetime]="message.sentAt">{{
+          message.sentAt | date: 'short'
+        }}</time>
+      </li>
+    }
+  </ul>
+  <mat-paginator
+    [length]="total()"
+    [pageIndex]="page()"
+    [pageSize]="pageSize"
+    [hidePageSize]="true"
+    (page)="changePage($event)"
+    aria-label="Sent messages pages"
+  />
+}
