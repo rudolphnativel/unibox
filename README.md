@@ -27,6 +27,18 @@ flowchart TB
 
 Full details: [docs/architecture.md](docs/architecture.md) and [docs/security.md](docs/security.md).
 
+## Quick start
+
+Requirements: Docker with Compose, Java 21, Node.js 22.
+
+```bash
+cd deploy/compose
+cp .env.example .env        # then replace every change-me value
+docker compose up -d        # PostgreSQL, Redis and Mailpit
+```
+
+Mailpit catches every email sent locally: open http://localhost:8025.
+
 ## Repository layout
 
 | Path | Content |
