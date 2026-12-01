@@ -7,6 +7,20 @@ spring:
     username: auth_service
     password: change-me
 
+  # Mailpit from deploy/compose catches every email: http://localhost:8025
+  mail:
+    host: localhost
+    port: 1025
+    properties:
+      mail.smtp.auth: false
+      mail.smtp.starttls.enable: false
+      mail.smtp.starttls.required: false
+
+unibox:
+  auth:
+    frontend-base-url: http://localhost:4200
+    mail-from: no-reply@unibox.local
+
 springdoc:
   api-docs:
     enabled: true

@@ -27,6 +27,7 @@
         <mapstruct.version>1.6.3</mapstruct.version>
         <springdoc.version>3.1.1</springdoc.version>
         <archunit.version>1.4.2</archunit.version>
+        <greenmail.version>2.1.16</greenmail.version>
         <bouncycastle.version>1.87</bouncycastle.version>
         <spotless.version>3.2.1</spotless.version>
         <google-java-format.version>1.28.0</google-java-format.version>
@@ -57,6 +58,11 @@
                 <groupId>org.bouncycastle</groupId>
                 <artifactId>bcprov-jdk18on</artifactId>
                 <version>${bouncycastle.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.icegreen</groupId>
+                <artifactId>greenmail-junit5</artifactId>
+                <version>${greenmail.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.tngtech.archunit</groupId>
