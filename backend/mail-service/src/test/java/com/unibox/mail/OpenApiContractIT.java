@@ -42,16 +42,17 @@ class OpenApiContractIT {
         ((ObjectNode) contract).remove("servers");
         String current = Json.pretty(contract) + "\n";
 
-        boolean missing = !Files.exists(SNAPSHOT);
-        if (missing || Boolean.getBoolean("openapi.update")) {
+        String previous = Files.exists(SNAPSHOT) ? Files.readString(SNAPSHOT) : null;
+        if (!current.equals(previous)) {
+            // Rewritten so that the change can be reviewed with git diff and committed.
             Files.createDirectories(SNAPSHOT.getParent());
             Files.writeString(SNAPSHOT, current);
         }
-        assertThat(missing).as("Snapshot created at %s, commit it", SNAPSHOT).isFalse();
-        assertThat(Files.readString(SNAPSHOT))
+        assertThat(current)
                 .as(
-                        "The OpenAPI contract changed: run ./mvnw verify -Dopenapi.update=true,"
-                                + " then npm run api:generate in frontend/")
-                .isEqualTo(current);
+                        "The OpenAPI contract changed and %s was rewritten: review and commit it,"
+                                + " then run npm run api:generate in frontend/",
+                        SNAPSHOT)
+                .isEqualTo(previous);
     }
 }
