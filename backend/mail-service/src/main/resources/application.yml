@@ -1,0 +1,70 @@
+# Every secret or environment-specific value comes from an environment variable.
+# See application-local.example.yml for a local setup.
+server:
+  port: ${SERVER_PORT:8082}
+  shutdown: graceful
+
+spring:
+  application:
+    name: mail-service
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: ${MAIL_DB_URL}
+    username: ${MAIL_DB_USERNAME}
+    password: ${MAIL_DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+  mvc:
+    problemdetails:
+      enabled: true
+  data:
+    web:
+      pageable:
+        max-page-size: 50
+
+management:
+  server:
+    port: ${MANAGEMENT_PORT:9082}
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+
+springdoc:
+  api-docs:
+    enabled: ${API_DOCS_ENABLED:false}
+  swagger-ui:
+    enabled: ${API_DOCS_ENABLED:false}
+  default-produces-media-type: application/json
+
+unibox:
+  mail:
+    # Base64 of 32 random bytes, e.g. openssl rand -base64 32
+    credentials-key: ${MAIL_CREDENTIALS_KEY}
+    allow-private-hosts: false
+    allow-insecure-transport: false
+    allowed-ports: [465, 587, 993]
+    connection-timeout: 10s
+    send-quota-per-hour: 50
+    sync:
+      enabled: true
+      interval: PT5M
+      batch-size: 50
+    jwt:
+      issuer: ${JWT_ISSUER:unibox-auth}
+      audience: unibox
+      jwk-set-uri: ${JWK_SET_URI}
