@@ -1,16 +1,18 @@
 import { Routes } from '@angular/router';
+import { authGuard } from './core/auth/guards';
 import { Shell } from './core/layout/shell';
 
 export const routes: Routes = [
+  { path: '', pathMatch: 'full', redirectTo: 'inbox' },
   {
-    path: 'auth',
+    path: '',
     loadChildren: () => import('./features/auth/auth.routes').then((m) => m.authRoutes),
   },
   {
     path: '',
     component: Shell,
+    canMatch: [authGuard],
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'inbox' },
       {
         path: 'inbox',
         loadChildren: () => import('./features/inbox/inbox.routes').then((m) => m.inboxRoutes),

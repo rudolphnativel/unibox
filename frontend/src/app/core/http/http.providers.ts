@@ -5,6 +5,7 @@ import {
   withInterceptors,
   withXsrfConfiguration,
 } from '@angular/common/http';
+import { authInterceptor } from '../auth/auth.interceptor';
 import { credentialsInterceptor } from './credentials.interceptor';
 
 /**
@@ -15,6 +16,6 @@ export function provideApiHttp(): EnvironmentProviders {
   return provideHttpClient(
     withFetch(),
     withXsrfConfiguration({ cookieName: 'XSRF-TOKEN', headerName: 'X-XSRF-TOKEN' }),
-    withInterceptors([credentialsInterceptor]),
+    withInterceptors([credentialsInterceptor, authInterceptor]),
   );
 }

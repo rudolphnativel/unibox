@@ -7,7 +7,7 @@ import { MatButtonModule } from '@angular/material/button';
   imports: [RouterLink, MatButtonModule],
   template: `
     <section>
-      <h2>Page not found</h2>
+      <h1>Page not found</h1>
       <a mat-flat-button routerLink="/inbox">Back to the inbox</a>
     </section>
   `,

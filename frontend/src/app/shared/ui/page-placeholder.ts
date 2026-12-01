@@ -5,7 +5,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
   selector: 'app-page-placeholder',
   template: `
     <section>
-      <h2>{{ title() }}</h2>
+      <h1>{{ title() }}</h1>
       <p>{{ description() }}</p>
     </section>
   `,
