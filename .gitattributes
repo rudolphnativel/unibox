@@ -1,0 +1,12 @@
+* text=auto eol=lf
+
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff2 binary
+
+# Generated OpenAPI client: excluded from diffs stats and reviews
+frontend/src/app/core/api/** linguist-generated=true
