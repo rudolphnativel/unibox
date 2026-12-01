@@ -26,6 +26,28 @@ spring:
   mvc:
     problemdetails:
       enabled: true
+  mail:
+    host: ${SMTP_HOST}
+    port: ${SMTP_PORT:587}
+    username: ${SMTP_USERNAME:}
+    password: ${SMTP_PASSWORD:}
+    properties:
+      mail.smtp.auth: ${SMTP_AUTH:true}
+      mail.smtp.starttls.enable: ${SMTP_STARTTLS:true}
+      mail.smtp.starttls.required: ${SMTP_STARTTLS:true}
+      mail.smtp.ssl.enable: ${SMTP_SSL:false}
+      mail.smtp.connectiontimeout: 10000
+      mail.smtp.timeout: 10000
+      mail.smtp.writetimeout: 10000
+
+unibox:
+  auth:
+    frontend-base-url: ${FRONTEND_BASE_URL}
+    mail-from: ${MAIL_FROM}
+    verification-token-ttl: 30m
+    password-reset-token-ttl: 30m
+    max-failed-logins: 5
+    lock-duration: 15m
 
 management:
   server:

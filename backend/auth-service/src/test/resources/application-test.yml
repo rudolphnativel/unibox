@@ -5,6 +5,19 @@ spring:
     username: test
     password: test
 
+  mail:
+    host: localhost
+    port: 3025
+    properties:
+      mail.smtp.auth: false
+      mail.smtp.starttls.enable: false
+      mail.smtp.starttls.required: false
+
+unibox:
+  auth:
+    frontend-base-url: http://localhost:4200
+    mail-from: no-reply@unibox.test
+
 springdoc:
   api-docs:
     enabled: true
