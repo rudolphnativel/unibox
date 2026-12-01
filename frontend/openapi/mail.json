@@ -27,12 +27,22 @@
           }
         } ],
         "responses" : {
-          "404" : {
-            "description" : "Unknown account or account of another user",
+          "200" : {
+            "description" : "The account",
             "content" : {
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/MailAccountResponse"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Unknown account or account of another user",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
                 }
               }
             }
@@ -145,9 +155,9 @@
           "429" : {
             "description" : "Hourly sending quota reached",
             "content" : {
-              "application/json" : {
+              "application/problem+json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/SentMessageResponse"
+                  "$ref" : "#/components/schemas/ProblemDetail"
                 }
               }
             }
@@ -155,9 +165,9 @@
           "502" : {
             "description" : "The mail server refused the message",
             "content" : {
-              "application/json" : {
+              "application/problem+json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/SentMessageResponse"
+                  "$ref" : "#/components/schemas/ProblemDetail"
                 }
               }
             }
@@ -214,9 +224,9 @@
           "400" : {
             "description" : "Invalid settings or server not allowed",
             "content" : {
-              "application/json" : {
+              "application/problem+json" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/MailAccountResponse"
+                  "$ref" : "#/components/schemas/ProblemDetail"
                 }
               }
             }
@@ -296,12 +306,22 @@
           }
         } ],
         "responses" : {
-          "404" : {
-            "description" : "Unknown message or message of another user",
+          "200" : {
+            "description" : "The message",
             "content" : {
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/InboxMessageDetail"
+                }
+              }
+            }
+          },
+          "404" : {
+            "description" : "Unknown message or message of another user",
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProblemDetail"
                 }
               }
             }
@@ -643,7 +663,7 @@
               "minLength" : 0
             },
             "maxItems" : 20,
-            "minItems" : 0
+            "minItems" : 1
           },
           "cc" : {
             "type" : "array",
@@ -887,6 +907,36 @@
           },
           "help" : {
             "type" : "string"
+          }
+        }
+      },
+      "ProblemDetail" : {
+        "type" : "object",
+        "properties" : {
+          "type" : {
+            "type" : "string",
+            "format" : "uri"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "detail" : {
+            "type" : "string"
+          },
+          "instance" : {
+            "type" : "string",
+            "format" : "uri"
+          },
+          "errors" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            },
+            "description" : "Invalid fields and their messages"
           }
         }
       }
