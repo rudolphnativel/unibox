@@ -1,0 +1,48 @@
+:host {
+  display: block;
+  max-width: 720px;
+}
+
+h1 {
+  margin: 8px 0 16px;
+  font: var(--mat-sys-headline-small);
+}
+
+h2 {
+  margin: 8px 0;
+  font: var(--mat-sys-title-small);
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0 16px;
+}
+
+.server {
+  grid-template-columns: 2fr 1fr 1fr;
+}
+
+.servers {
+  margin: 8px 0 16px;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.error {
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+}
