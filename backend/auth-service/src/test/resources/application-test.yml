@@ -1,0 +1,10 @@
+# Test profile: the datasource is provided by Testcontainers through @ServiceConnection.
+spring:
+  datasource:
+    url: jdbc:postgresql://provided-by-testcontainers/test
+    username: test
+    password: test
+
+springdoc:
+  api-docs:
+    enabled: true
