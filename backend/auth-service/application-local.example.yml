@@ -1,0 +1,33 @@
+# Local development settings.
+# Copy this file to application-local.yml in the same folder (ignored by Git),
+# then run: ../mvnw spring-boot:run -Dspring-boot.run.profiles=local
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/unibox_auth
+    username: auth_service
+    password: change-me
+
+  # Mailpit from deploy/compose catches every email: http://localhost:8025
+  mail:
+    host: localhost
+    port: 1025
+    properties:
+      mail.smtp.auth: false
+      mail.smtp.starttls.enable: false
+      mail.smtp.starttls.required: false
+
+unibox:
+  auth:
+    frontend-base-url: http://localhost:4200
+    mail-from: no-reply@unibox.local
+    jwt:
+      key-id: local-1
+      # Generate the pair with deploy/scripts/generate-jwt-keys.sh
+      private-key: file:../../deploy/keys/jwt-private.pem
+      public-key: file:../../deploy/keys/jwt-public.pem
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true

@@ -1,0 +1,28 @@
+# Test profile: the datasource is provided by Testcontainers through @ServiceConnection.
+spring:
+  datasource:
+    url: jdbc:postgresql://provided-by-testcontainers/test
+    username: test
+    password: test
+
+  mail:
+    host: localhost
+    port: 3025
+    properties:
+      mail.smtp.auth: false
+      mail.smtp.starttls.enable: false
+      mail.smtp.starttls.required: false
+
+unibox:
+  auth:
+    frontend-base-url: http://localhost:4200
+    mail-from: no-reply@unibox.test
+    jwt:
+      key-id: test-1
+      # Keys are generated for each test run by TestJwtKeys.
+      private-key: ${test.jwt.private-key}
+      public-key: ${test.jwt.public-key}
+
+springdoc:
+  api-docs:
+    enabled: true
