@@ -1,0 +1,20 @@
+# Non-secret settings shared by the services. Secrets are listed in deploy/k8s/README.md.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: unibox-config
+data:
+  PUBLIC_URL: https://unibox.example.com
+  JWT_ISSUER: unibox-auth
+  JWT_KEY_ID: unibox-1
+  JWK_SET_URI: http://auth-service:8081/.well-known/jwks.json
+  AUTH_SERVICE_URI: http://auth-service:8081
+  MAIL_SERVICE_URI: http://mail-service:8082
+  AUTH_DB_URL: jdbc:postgresql://postgres:5432/unibox_auth
+  MAIL_DB_URL: jdbc:postgresql://postgres:5432/unibox_mail
+  REDIS_HOST: redis
+  REDIS_PORT: "6379"
+  SMTP_HOST: smtp.example.com
+  SMTP_PORT: "587"
+  MAIL_FROM: no-reply@unibox.example.com
+  API_DOCS_ENABLED: "false"

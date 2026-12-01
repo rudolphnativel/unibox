@@ -1,0 +1,59 @@
+# Local cluster: kubectl apply -k deploy/k8s/overlays/local  (see deploy/k8s/README.md)
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: unibox
+resources:
+  - ../../base
+  - infrastructure.yaml
+configMapGenerator:
+  - name: unibox-config
+    behavior: merge
+    literals:
+      - PUBLIC_URL=http://unibox.localhost
+      - SMTP_HOST=mailpit
+      - SMTP_PORT=1025
+      - SMTP_AUTH=false
+      - SMTP_STARTTLS=false
+      - API_DOCS_ENABLED=true
+  - name: postgres-init
+    files:
+      - init-databases.sh
+secretGenerator:
+  - name: unibox-postgres
+    envs: [secrets/postgres.env]
+  - name: unibox-auth-db
+    envs: [secrets/auth-db.env]
+  - name: unibox-mail-db
+    envs: [secrets/mail-db.env]
+  - name: unibox-redis
+    envs: [secrets/redis.env]
+  - name: unibox-smtp
+    envs: [secrets/smtp.env]
+  - name: unibox-mail-credentials
+    envs: [secrets/mail-credentials.env]
+  - name: unibox-jwt
+    files:
+      - private.pem=secrets/jwt-private.pem
+      - public.pem=secrets/jwt-public.pem
+images:
+  - name: unibox/gateway
+    newTag: local
+  - name: unibox/auth-service
+    newTag: local
+  - name: unibox/mail-service
+    newTag: local
+  - name: unibox/frontend
+    newTag: local
+patches:
+  - target:
+      kind: Ingress
+      name: unibox
+    patch: |-
+      - op: remove
+        path: /spec/tls
+      - op: replace
+        path: /spec/rules/0/host
+        value: unibox.localhost
+      - op: replace
+        path: /metadata/annotations/nginx.ingress.kubernetes.io~1ssl-redirect
+        value: "false"

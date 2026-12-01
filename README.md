@@ -50,7 +50,7 @@ and Mailpit), run the services from your IDE and the frontend with `npm start`.
 | --- | --- |
 | `backend/` | Maven multi-module build: `gateway`, `auth-service`, `mail-service` |
 | `frontend/` | Angular application, API client generated from the services' OpenAPI contracts |
-| `deploy/` | Docker Compose and Kubernetes (Kustomize) manifests |
+| `deploy/` | Docker Compose and Kubernetes (Kustomize) manifests, see [deploy/k8s/README.md](deploy/k8s/README.md) |
 | `docs/` | Architecture, security, API client guide and architecture decision records |
 
 ## Git workflow
