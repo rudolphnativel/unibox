@@ -31,7 +31,7 @@ import java.util.Optional;
 @ExtendWith(MockitoExtension.class)
 class PasswordResetServiceTest {
 
-    private static final String NEW_PASSWORD = "copper-meadow-quartz-91";
+    private static final String NEW_PASSWORD = "my new long passphrase";
 
     @Mock private UserRepository userRepository;
     @Mock private OneTimeTokenService tokenService;

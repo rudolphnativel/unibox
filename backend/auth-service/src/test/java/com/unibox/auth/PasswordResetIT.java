@@ -42,7 +42,7 @@ class PasswordResetIT {
     private static final Pattern TOKEN = Pattern.compile("token=([A-Za-z0-9_-]+)");
     private static final String EMAIL = "jane@example.com";
     private static final String OLD_PASSWORD = "violet-harbour-lantern-42";
-    private static final String NEW_PASSWORD = "copper-meadow-quartz-91";
+    private static final String NEW_PASSWORD = "my new long passphrase";
 
     @Autowired private MockMvc mockMvc;
     @Autowired private UserRepository userRepository;
@@ -83,7 +83,7 @@ class PasswordResetIT {
                 .andExpect(status().isUnauthorized());
         postJson(
                         "/api/v1/auth/reset-password",
-                        "{\"token\": \"%s\", \"newPassword\": \"another-strong-phrase-8\"}"
+                        "{\"token\": \"%s\", \"newPassword\": \"yet another long passphrase\"}"
                                 .formatted(token))
                 .andExpect(status().isBadRequest());
     }
