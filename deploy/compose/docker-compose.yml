@@ -6,7 +6,7 @@ name: unibox
 x-backend: &backend
   restart: unless-stopped
   read_only: true
-  tmpfs: [/tmp]
+  tmpfs: ["/tmp:uid=10001,gid=10001"]
   security_opt: ["no-new-privileges:true"]
   cap_drop: [ALL]
   profiles: [app]
@@ -142,7 +142,7 @@ services:
     image: unibox/frontend:local
     restart: unless-stopped
     read_only: true
-    tmpfs: [/tmp, /etc/nginx/conf.d]
+    tmpfs: ["/tmp:uid=101,gid=101", "/etc/nginx/conf.d:uid=101,gid=101"]
     security_opt: ["no-new-privileges:true"]
     cap_drop: [ALL]
     profiles: [app]
