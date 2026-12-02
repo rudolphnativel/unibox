@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # Builds one service image: docker build --build-arg SERVICE=auth-service -t unibox/auth-service backend
 
-FROM maven:3.9-eclipse-temurin-21 AS build
+FROM maven:3.10.0-eclipse-temurin-27 AS build
 ARG SERVICE
 # Maven Central answers 429 when many builds start together: retry with back-off.
 ENV MAVEN_ARGS="-Daether.connector.http.retryHandler.count=8 -Daether.connector.http.retryHandler.intervalMax=60000"
