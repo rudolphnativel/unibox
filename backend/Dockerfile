@@ -3,6 +3,8 @@
 
 FROM maven:3.9-eclipse-temurin-21 AS build
 ARG SERVICE
+# Maven Central answers 429 when many builds start together: retry with back-off.
+ENV MAVEN_ARGS="-Daether.connector.http.retryHandler.count=8 -Daether.connector.http.retryHandler.intervalMax=60000"
 WORKDIR /workspace
 COPY .mvn .mvn
 COPY pom.xml .

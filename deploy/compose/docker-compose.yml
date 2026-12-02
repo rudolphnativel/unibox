@@ -6,7 +6,7 @@ name: unibox
 x-backend: &backend
   restart: unless-stopped
   read_only: true
-  tmpfs: [/tmp]
+  tmpfs: ["/tmp:uid=10001,gid=10001"]
   security_opt: ["no-new-privileges:true"]
   cap_drop: [ALL]
   profiles: [app]
@@ -122,6 +122,7 @@ services:
       REDIS_HOST: redis
       REDIS_PASSWORD: ${REDIS_PASSWORD}
       API_DOCS_ENABLED: ${API_DOCS_ENABLED:-false}
+      RATE_LIMIT_SENSITIVE: ${RATE_LIMIT_SENSITIVE:-10}
     depends_on:
       redis:
         condition: service_healthy
@@ -141,7 +142,7 @@ services:
     image: unibox/frontend:local
     restart: unless-stopped
     read_only: true
-    tmpfs: [/tmp, /etc/nginx/conf.d]
+    tmpfs: ["/tmp:uid=101,gid=101", "/etc/nginx/conf.d:uid=101,gid=101"]
     security_opt: ["no-new-privileges:true"]
     cap_drop: [ALL]
     profiles: [app]
@@ -149,6 +150,11 @@ services:
       GATEWAY_URL: http://gateway:8080
     ports:
       - "127.0.0.1:8088:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO /dev/null http://127.0.0.1:8080/"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
     depends_on:
       gateway:
         condition: service_healthy
