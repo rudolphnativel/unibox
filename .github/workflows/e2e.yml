@@ -1,0 +1,77 @@
+name: End-to-end
+
+on:
+  pull_request:
+    paths:
+      - "backend/**"
+      - "frontend/**"
+      - "deploy/compose/**"
+      - "e2e/**"
+      - ".github/workflows/e2e.yml"
+  push:
+    branches: [main, develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    name: Playwright against Docker Compose
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: e2e/package-lock.json
+
+      - name: Configure the stack with throwaway secrets
+        working-directory: deploy/compose
+        run: |
+          {
+            echo "POSTGRES_ADMIN_USER=postgres"
+            echo "POSTGRES_ADMIN_PASSWORD=$(openssl rand -hex 16)"
+            echo "AUTH_DB_PASSWORD=$(openssl rand -hex 16)"
+            echo "MAIL_DB_PASSWORD=$(openssl rand -hex 16)"
+            echo "REDIS_PASSWORD=$(openssl rand -hex 16)"
+            echo "PUBLIC_URL=http://localhost:8088"
+            echo "MAIL_FROM=no-reply@unibox.local"
+            echo "JWT_KEY_ID=e2e"
+            echo "MAIL_CREDENTIALS_KEY=$(openssl rand -base64 32)"
+            echo "API_DOCS_ENABLED=false"
+            echo "RATE_LIMIT_SENSITIVE=200"
+          } > .env
+          ../scripts/generate-jwt-keys.sh
+          chmod 644 ../keys/jwt-private.pem
+
+      - name: Start the stack
+        working-directory: deploy/compose
+        run: docker compose --profile app up -d --build --wait --wait-timeout 600
+
+      - name: Install Playwright
+        working-directory: e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Run the tests
+        working-directory: e2e
+        run: npx playwright test
+
+      - name: Show the service logs
+        if: failure()
+        working-directory: deploy/compose
+        run: docker compose --profile app logs --no-color --tail 200
+
+      - name: Stop the stack
+        if: always()
+        working-directory: deploy/compose
+        run: docker compose --profile app down -v
