@@ -49,6 +49,6 @@ unibox:
     jwk-set-uri: ${JWK_SET_URI}
     expose-api-docs: ${API_DOCS_ENABLED:false}
     rate-limit:
-      sensitive-per-window: 10
+      sensitive-per-window: ${RATE_LIMIT_SENSITIVE:10}
       default-per-window: 300
       window: 1m

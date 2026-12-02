@@ -23,3 +23,15 @@ updates:
     target-branch: develop
     schedule:
       interval: weekly
+
+  - package-ecosystem: docker
+    directories: ["/backend", "/frontend"]
+    target-branch: develop
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: docker-compose
+    directory: /deploy/compose
+    target-branch: develop
+    schedule:
+      interval: weekly

@@ -1,0 +1,24 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: unibox
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: unibox
+resources:
+  - namespace.yaml
+  - config.yaml
+  - gateway.yaml
+  - auth-service.yaml
+  - mail-service.yaml
+  - frontend.yaml
+  - ingress.yaml
+  - network-policies.yaml
+images:
+  - name: unibox/gateway
+    newTag: 0.4.0
+  - name: unibox/auth-service
+    newTag: 0.4.0
+  - name: unibox/mail-service
+    newTag: 0.4.0
+  - name: unibox/frontend
+    newTag: 0.4.0

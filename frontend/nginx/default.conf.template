@@ -1,0 +1,37 @@
+server {
+    listen 8080;
+    server_name _;
+    root /usr/share/nginx/html;
+    server_tokens off;
+
+    # The nonce lets Angular insert its component styles without 'unsafe-inline'.
+    sub_filter_once off;
+    sub_filter '**CSP_NONCE**' $request_id;
+
+    location /api/ {
+        proxy_pass ${GATEWAY_URL};
+        proxy_set_header Host $http_host;
+        # Overwrite rather than append: the gateway trusts this header for rate limiting.
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host $http_host;
+        client_max_body_size 1m;
+    }
+
+    location = /index.html {
+        include /etc/nginx/snippets/security-headers.conf;
+        add_header Cache-Control "no-store" always;
+    }
+
+    location ~* \.(?:js|css|woff2?|ttf|svg|png|ico)$ {
+        include /etc/nginx/snippets/security-headers.conf;
+        add_header Cache-Control "public, max-age=31536000, immutable" always;
+        try_files $uri =404;
+    }
+
+    location / {
+        include /etc/nginx/snippets/security-headers.conf;
+        add_header Cache-Control "no-store" always;
+        try_files $uri /index.html;
+    }
+}
