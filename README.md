@@ -35,6 +35,7 @@ Requirements: Docker with Compose, Java 21, Node.js 22.
 cd deploy/compose
 cp .env.example .env                    # then replace every change-me value
 ../scripts/generate-jwt-keys.sh         # RSA key pair in deploy/keys (ignored by Git)
+chmod 644 ../keys/jwt-private.pem       # readable by the container user, local machine only
 docker compose --profile app up -d --build
 ```
 
@@ -52,6 +53,18 @@ and Mailpit), run the services from your IDE and the frontend with `npm start`.
 | `frontend/` | Angular application, API client generated from the services' OpenAPI contracts |
 | `deploy/` | Docker Compose and Kubernetes (Kustomize) manifests, see [deploy/k8s/README.md](deploy/k8s/README.md) |
 | `docs/` | Architecture, security, API client guide and architecture decision records |
+
+## Tests
+
+| Level | Where | Run |
+| --- | --- | --- |
+| Unit and integration (Testcontainers, GreenMail, ArchUnit) | `backend/*/src/test` | `cd backend && ./mvnw verify` |
+| Frontend unit (Vitest) | `frontend/src/**/*.spec.ts` | `cd frontend && npm test` |
+| End-to-end (Playwright, whole stack in Docker Compose) | `e2e/tests` | start the stack, then `cd e2e && npm ci && npx playwright install chromium && npx playwright test` |
+
+## Releases
+
+Pushing a `vX.Y.Z` tag on `main` publishes the four images to GitHub Container Registry (`ghcr.io/rudolphnativel/unibox-<image>:X.Y.Z`) and creates a GitHub release with CycloneDX SBOMs of the backend and the frontend.
 
 ## Git workflow
 
